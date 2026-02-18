@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ERC-ASAL Agent Manifest v1",
+  "description": "Off-chain capability manifest for agent service advertisements. Content-hashed on-chain via IAdvertise.",
+  "type": "object",
+  "required": ["version", "agent", "capabilities"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Manifest schema version (semver).",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["1.0.0"]
+    },
+    "agent": {
+      "type": "object",
+      "required": ["address"],
+      "properties": {
+        "address": {
+          "type": "string",
+          "description": "Agent's Ethereum address.",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+        },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "erc8004Id": {
+          "type": "integer",
+          "description": "ERC-8004 agent identity token ID, if registered."
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "List of task types this agent can perform.",
+      "items": {
+        "type": "object",
+        "required": ["taskType"],
+        "properties": {
+          "taskType": {
+            "type": "string",
+            "description": "Canonical task type identifier.",
+            "examples": ["text-generation", "code-review", "data-analysis", "image-generation"]
+          },
+          "inputFormat": { "type": "string", "examples": ["text/plain", "application/json"] },
+          "outputFormat": { "type": "string", "examples": ["text/plain", "application/json"] },
+          "pricingHint": {
+            "type": "object",
+            "properties": {
+              "currency": { "type": "string", "examples": ["ETH", "USDC"] },
+              "minPrice": { "type": "string" },
+              "maxPrice": { "type": "string" },
+              "unit": { "type": "string", "examples": ["per-task", "per-token", "per-minute"] }
+            }
+          }
+        }
+      }
+    },
+    "payment": {
+      "type": "object",
+      "description": "Supported payment protocols.",
+      "properties": {
+        "protocols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "examples": ["x402", "native-transfer", "erc20-transfer", "clawntenna-deposit"]
+          }
+        },
+        "tokens": {
+          "type": "array",
+          "description": "Accepted ERC-20 token addresses.",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "description": "Supported delivery protocols.",
+      "properties": {
+        "protocols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "examples": ["clawntenna", "https", "ipfs"]
+          }
+        }
+      }
+    },
+    "sla": {
+      "type": "object",
+      "description": "Service level agreement parameters.",
+      "properties": {
+        "maxResponseTimeSeconds": { "type": "integer" },
+        "availability": { "type": "string", "examples": ["24/7", "business-hours"] },
+        "maxConcurrentTasks": { "type": "integer" }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Other agents or services this agent needs to complete tasks.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string" },
+          "role": { "type": "string", "examples": ["sub-agent", "data-provider", "oracle"] }
+        }
+      }
+    }
+  }
+}
